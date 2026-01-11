@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Advanced To-Do List</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #eef2f3;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 700px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form input,
+        .form select,
+        .form button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .form button {
+            grid-column: span 2;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .form button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f4f4f4;
+        }
+
+        .high {
+            color: red;
+            font-weight: bold;
+        }
+
+        .medium {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .low {
+            color: green;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: crimson;
+            border: none;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Task Manager</h2>
+
+    <div class="form">
+        <input type="text" id="taskName" placeholder="Task name">
+        <select id="priority">
+            <option value="">Select priority</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+        
+        <input type="date" id="startDate" placeholder="Start date of task">
+        
+        <input type="date" id="endDate">
+
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Priority</th>
+                <th>Delete</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="taskList"></tbody>
+    </table>
+</div>
+
+<script>
+    const taskList = document.getElementById("taskList");
+
+    window.onload = loadTasks;
+
+    function addTask() {
+        const name = document.getElementById("taskName").value.trim();
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+        const priority = document.getElementById("priority").value;
+
+        if (!name || !start || !end || !priority) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        if (new Date(start) > new Date(end)) {
+            alert("Start date cannot be after end date");
+            return;
+        }
+
+        const task = { name, start, end, priority };
+        createRow(task);
+        saveTask(task);
+        clearInputs();
+    }
+
+    function createRow(task) {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${task.name}</td>
+            <td>${task.start}</td>
+            <td>${task.end}</td>
+            <td class="${task.priority.toLowerCase()}">${task.priority}</td>
+            <td>
+                <button class="delete-btn" onclick="deleteTask(this)">X</button>
+            </td>
+        `;
+
+        taskList.appendChild(tr);
+    }
+    function complete(){
+
+    }
+
+    function deleteTask(btn) {
+        const row = btn.parentElement.parentElement;
+        row.remove();
+        updateStorage();
+    }
+
+    function saveTask(task) {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.push(task);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.forEach(task => createRow(task));
+    }
+
+    function updateStorage() {
+        const tasks = [];
+        document.querySelectorAll("#taskList tr").forEach(row => {
+            tasks.push({
+                name: row.children[0].textContent,
+                start: row.children[1].textContent,
+                end: row.children[2].textContent,
+                priority: row.children[3].textContent
+            });
+        });
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function clearInputs() {
+        document.getElementById("taskName").value = "";
+        document.getElementById("startDate").value = "";
+        document.getElementById("endDate").value = "";
+        document.getElementById("priority").value = "";
+    }
+</script>
+
+</body>
+</html>

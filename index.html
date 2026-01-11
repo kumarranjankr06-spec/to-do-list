@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcomegrid pattern Page</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+.grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+
+  background-color: black;
+  z-index: 0;
+}
+
+.cell {
+  width: 100%;
+  height: 100%;
+  background-color: #020d05;
+  border: 1px solid rgba(0, 255, 100, 0.35);
+  box-shadow: inset 0 0 6px rgba(0, 255, 120, 0.15);
+}
+    .content {
+        display: flex;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .asd {
+      font-size: 4rem;
+      font-weight: 600;
+      color: bisque;
+      position: absolute;
+      top: 40%;
+      left: 10%;
+      visibility: hidden;
+    }
+
+    #start {
+      position: absolute;
+      top: 70%;
+      left: 20%;
+      height: 3rem;
+      width: 20rem;
+      font-size: 2rem;
+      background-color: black;
+      border: 2px solid green;
+      border-radius: 18px;
+      color: bisque;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    #cursor {
+      background-color: blue;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- GRID BACKGROUND -->
+  <div class="grid"></div>
+
+  <!-- FOREGROUND CONTENT -->
+  <div class="content">
+    <div id="t" class="asd">T</div>
+    <div id="o1" class="asd">O</div>
+    <div id="d" class="asd">D</div>
+    <div id="o2" class="asd">O</div>
+    <div id="l" class="asd">L</div>
+    <div id="i" class="asd">I</div>
+    <div id="s" class="asd">S</div>
+    <div id="t1" class="asd">T</div>
+
+    <button id="start" onclick="window.location.href='hello.html'">
+      Proceed Further
+    </button>
+  </div>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    /* ===== CUSTOM CURSOR ===== */
+    const cursor = document.getElementById("cursor");
+
+    window.addEventListener("mousemove", (e) => {
+      gsap.to(cursor, {
+        x: e.clientX,
+        y: e.clientY,
+        duration: 0.2,
+        ease: "power2.out"
+      });
+    });
+
+    /* ===== GSAP TEXT ANIMATION ===== */
+    const tl = gsap.timeline({ delay: 1 });
+
+    tl.set(".asd", { autoAlpha: 1 });
+
+    tl.to("#t", { x: 250, y: 0, duration: 2, ease: "bounce" })
+      .to("#o1", { x: 300, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#d", { x: 460, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#o2", { x: 505, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#l", { x: 640, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#i", { x: 690, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#s", { x: 720, y: 0, duration: 2, ease: "bounce" }, "<")
+      .to("#t1", { x: 770, y: 0, duration: 2, ease: "bounce" }, "<");
+
+    tl.to(["#o1", "#o2", "#i"], {
+      rotateX: 360,
+      duration: 1.5,
+      ease: "power2.inOut",
+      repeat: -1
+    });
+
+    gsap.to("#start", { x: 220, y: -40 });
+
+   const grid =document.querySelector(".grid");
+        for(let i=0;i<50;i++){
+            const cell=document.createElement("div");
+            cell.classList.add("cell");
+            grid.appendChild(cell);
+        }
+        const cells = document.querySelectorAll(".cell");
+
+cells.forEach(cell => {
+  cell.addEventListener("mouseenter", () => {
+    console.log("Hovered one cell");
+    cell.style.backgroundColor="yellowgreen";
+  });
+
+  cell.addEventListener("mouseleave", () => {
+    console.log("Left one cell");
+    cell.style.backgroundColor="black";
+  });
+});
+  </script>
+</body>
+</html>
